@@ -1,0 +1,109 @@
+name: RPTS - Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  validate:
+
+    name: Validate RPTS
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript validation
+        run: npm run typecheck
+
+      - name: Run automated tests
+        run: npm run test
+
+      - name: Build Nuxt application
+        run: npm run build
+
+      - name: Validate Docker Compose Development
+        run: docker compose -f compose.dev.yaml config --quiet
+
+      - name: Validate Docker Compose Production
+        run: docker compose -f compose.prod.yaml config --quiet
+
+  docker:
+
+    name: Validate Docker Image
+
+    needs: validate
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: production
+          push: false
+          load: true
+          tags: rpts:ci
+
+      - name: Start production container
+        run: |
+          docker run -d \
+            --name rpts-ci \
+            -p 127.0.0.1:3201:3000 \
+            rpts:ci
+
+      - name: Validate Health Check
+        run: |
+          curl --fail \
+            --retry 15 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            http://localhost:3201/api/health
+
+      - name: Container logs
+        if: always()
+        run: docker logs rpts-ci || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f rpts-ci || true
