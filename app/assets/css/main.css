@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  --rpts-background: #0b1120;
+  --rpts-panel: #111827;
+  --rpts-border: #334155;
+  --rpts-primary: #38bdf8;
+  --rpts-text: #e2e8f0;
+  --rpts-success: #22c55e;
+  --rpts-warning: #f59e0b;
+  --rpts-danger: #ef4444;
+}
+
+html,
+body,
+#__nuxt {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: var(--rpts-background);
+  color: var(--rpts-text);
+  font-family: Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}

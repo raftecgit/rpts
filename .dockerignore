@@ -1,0 +1,14 @@
+node_modules
+.nuxt
+.output
+.git
+.github
+.env
+.env.*
+!.env.example
+coverage
+logs
+*.log
+.vscode
+.idea
+.DS_Store

@@ -1,0 +1,48 @@
+name: rpts-development
+
+services:
+
+  rpts:
+
+    container_name: rpts-dev
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+
+    image: rpts:development
+
+    ports:
+      - "127.0.0.1:3200:3000"
+
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 3000
+      NUXT_PUBLIC_APP_VERSION: "0.1.0"
+
+    volumes:
+      - .:/app
+      - rpts_node_modules:/app/node_modules
+      - rpts_nuxt:/app/.nuxt
+
+    command: >
+      sh -c "npm ci --ignore-scripts &&
+             npm run postinstall &&
+             npm run dev -- --host 0.0.0.0"
+
+    networks:
+      - rpts-net
+
+    restart: unless-stopped
+
+volumes:
+
+  rpts_node_modules:
+  rpts_nuxt:
+
+networks:
+
+  rpts-net:
+    driver: bridge

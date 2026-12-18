@@ -1,0 +1,33 @@
+name: rpts-production
+
+services:
+
+  rpts:
+
+    container_name: rpts-prod
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+
+    image: rpts:production
+
+    ports:
+      - "127.0.0.1:3201:3000"
+
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      NUXT_PUBLIC_APP_VERSION: "0.1.0"
+
+    networks:
+      - rpts-net
+
+    restart: unless-stopped
+
+networks:
+
+  rpts-net:
+    driver: bridge
