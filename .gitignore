@@ -55,3 +55,11 @@ logs
 .env
 .env.*
 !.env.example
+
+# Automated testing artifacts
+playwright-report/
+playwright/.cache/
+test-results/
+tests/reports/
+artifacts/reports/
+coverage/
